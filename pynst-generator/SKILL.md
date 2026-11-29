@@ -35,15 +35,15 @@ When generating a `.pynst.txt` recipe for a ComfyUI workflow:
 ### 2. Standalone General Applications
 When creating a full installer for a Python tool or project:
 - **Python Version:** Declare `PYTHON <version>` (e.g., `PYTHON 3.10` or `PYTHON 3.13`).
-- **Clone Code:** Clone the main repository using `CLONEIT <url> .` (or specific subfolder).
-- **Environment:** Initialize the virtual environment using `SETVENV <dir>`. If a `requirements.txt` is in `<dir>`, it installs automatically.
+- **Clone Code:** Clone the main repository using `CLONEIT <url> .` (which creates `<repo_name>/` inside the target directory, or a specific subfolder).
+- **Environment:** Place the virtual environment **inside the cloned repository folder** by default using `SETVENV <repo_name>` (NOT `SETVENV .`). Because `SETVENV` scans its target folder for `requirements.txt`, putting it inside `<repo_name>` keeps the venv self-contained with the repo and installs `<repo_name>/requirements.txt` automatically.
 - **Hardware Accelerators / PyTorch:**
   - If a specific PyTorch/CUDA build is required, install it first via `REQFILE <url_or_path>` or `PIPINST`.
   - Use `RFILTER torch torchvision torchaudio` before `REQSCAN` or secondary `REQFILE` calls to prevent dependencies from overwriting the accelerated PyTorch wheel. Clear filters with `RFILTER` once done.
 - **Large Assets:** Use `GETBLOB <url> <path>` for weights/models and `GETFILE <url> <path>` for configs.
 - **Shortcuts & Launchers:**
-  - `DESKICO <label> <script> <args...>` for desktop application icon.
-  - `HOMEEXE <label> <script> <args...>` for local launch script in the install directory.
+  - `DESKICO <label> <repo_name>/<script> <args...>` for the default desktop application icon (note: script path is relative to `in_basedir`, e.g., `DESKICO "My App" my_app/app.py`).
+  - **Do NOT include `HOMEEXE` by default.** Only emit `HOMEEXE` (or `HOMEICO` / `DESKEXE`) when the user explicitly requests a local launch script in the install directory.
 
 ### 3. Modular & Composed Applications (`PYNSTIT`)
 When composing recipes or building on top of base installations:

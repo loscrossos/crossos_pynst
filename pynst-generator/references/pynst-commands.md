@@ -9,7 +9,7 @@ This document outlines the standard `.pynst.txt` command vocabulary, parameters,
 | Command | Arguments | Description | Example |
 | :--- | :--- | :--- | :--- |
 | `PYTHON` | `version` | Sets Python version required for the environment. | `PYTHON 3.13` |
-| `SETVENV` | `relative_dir` | Ensures virtual environment exists at path (relative to target). If `requirements.txt` is in the folder, installs it automatically. | `SETVENV .` |
+| `SETVENV` | `relative_dir` | Ensures virtual environment exists at path (relative to target). Ideally points to the downloaded repo folder (`SETVENV <repo_name>`) so the venv stays inside the repo and installs `<repo_name>/requirements.txt` automatically. | `SETVENV core_rope` |
 | `CLONEIT` | `url target_dir [name]` | Clones a git repository into `target_dir` (or optional subfolder `name`). If already cloned, updates it. | `CLONEIT https://github.com/a/b ComfyUI/custom_nodes` |
 | `CLONELF` | `url target_dir [name]` | Clones repository and deletes `.git` history to save disk space (blob clone). Supports smart caching. | `CLONELF https://github.com/a/b ComfyUI/custom_nodes` |
 
@@ -44,10 +44,10 @@ This document outlines the standard `.pynst.txt` command vocabulary, parameters,
 
 | Command | Arguments | Description | Example |
 | :--- | :--- | :--- | :--- |
-| `DESKICO` | `label script args...` | Creates a clickable Desktop Shortcut (`.lnk` on Windows, `.app` bundle on macOS). | `DESKICO "ComfyUI" main.py --cpu` |
-| `DESKEXE` | `label script args...` | Creates a Desktop launch script (`.bat` on Windows, `.sh` on Linux/macOS). | `DESKEXE "Launch Comfy" main.py` |
-| `HOMEICO` | `label script args...` | Creates a clickable shortcut inside the installation directory. | `HOMEICO "ComfyUI" main.py` |
-| `HOMEEXE` | `label script args...` | Creates a launch script (`.bat` or `.sh`) inside the installation directory. | `HOMEEXE "Launch Comfy" main.py` |
+| `DESKICO` | `label script args...` | Creates a clickable Desktop Shortcut (`.lnk` on Windows, `.app` bundle on macOS). Script path is relative to `in_basedir`. Default launcher choice. | `DESKICO "ComfyUI" ComfyUI/main.py --cpu` |
+| `DESKEXE` | `label script args...` | Creates a Desktop launch script (`.bat` on Windows, `.sh` on Linux/macOS). Optional. | `DESKEXE "Launch Comfy" ComfyUI/main.py` |
+| `HOMEICO` | `label script args...` | Creates a clickable shortcut inside the installation directory. Optional. | `HOMEICO "ComfyUI" ComfyUI/main.py` |
+| `HOMEEXE` | `label script args...` | Creates a launch script (`.bat` or `.sh`) inside the installation directory. **Not needed by default** — only add if explicitly requested. | `HOMEEXE "Launch Comfy" ComfyUI/main.py` |
 
 ### Flow Control & Logging
 
@@ -88,7 +88,7 @@ Pynst CLI flags can be passed on the command line or used inside `PYNSTIT` calls
 ```pynst
 PYTHON 3.10
 CLONEIT https://github.com/loscrossos/core_rope .
-SETVENV .
+SETVENV core_rope
 GETFILE https://github.com/Hillobar/Rope/releases/download/Sapphire/det_10g.onnx core_rope/models
 DESKICO "Core Rope" core_rope/Rope.py
 ```

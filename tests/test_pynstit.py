@@ -160,5 +160,42 @@ class TestPynstIt(unittest.TestCase):
             httpd.shutdown()
             httpd.server_close()
 
+    def test_nodesktop_skips_deskico_and_propagates_to_pynstit(self):
+        """Verify --nodesktop skips DESKICO/DESKEXE and propagates into child PYNSTIT calls."""
+        sub_installer = os.path.join(self.test_dir, "sub_icon.pynst.txt")
+        with open(sub_installer, "w", encoding="utf-8") as f:
+            f.write('DESKICO "Sub App" app.py\n')
+            f.write('DESKEXE "Sub Script" app.py\n')
+
+        # 1. Direct execution with --nodesktop skips DESKICO & DESKEXE without creating any icons
+        cmd = [sys.executable, str(PROJECT_ROOT / "pynst.py"), "--nodesktop", sub_installer, self.target_dir]
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, f"STDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}")
+        self.assertIn("DESKICO skipped due to --nodesktop.", result.stdout)
+        self.assertIn("DESKEXE skipped due to --nodesktop.", result.stdout)
+        self.assertNotIn("Created Starter Shortcut", result.stdout)
+
+        # 2. Parent invoking child with PYNSTIT --nodesktop skips child desktop shortcuts
+        main_explicit = os.path.join(self.test_dir, "main_explicit.pynst.txt")
+        with open(main_explicit, "w", encoding="utf-8") as f:
+            f.write(f'PYNSTIT --nodesktop "{sub_installer}" .\n')
+
+        cmd = [sys.executable, str(PROJECT_ROOT / "pynst.py"), main_explicit, self.target_dir]
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, f"STDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}")
+        self.assertIn("DESKICO skipped due to --nodesktop.", result.stdout)
+        self.assertNotIn("Created Starter Shortcut", result.stdout)
+
+        # 3. Parent run with --nodesktop propagates --nodesktop to child PYNSTIT even if omitted in recipe
+        main_implicit = os.path.join(self.test_dir, "main_implicit.pynst.txt")
+        with open(main_implicit, "w", encoding="utf-8") as f:
+            f.write(f'PYNSTIT "{sub_installer}" .\n')
+
+        cmd = [sys.executable, str(PROJECT_ROOT / "pynst.py"), "--nodesktop", main_implicit, self.target_dir]
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, f"STDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}")
+        self.assertIn("DESKICO skipped due to --nodesktop.", result.stdout)
+        self.assertNotIn("Created Starter Shortcut", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()

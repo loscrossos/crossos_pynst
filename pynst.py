@@ -231,6 +231,9 @@ def crossos_make_shortcut(app_name, exec_line,  installpath, env_path, onDesktop
     installpath: path where the main installation takes place,
     env_path: path to the virtenv. used to build the calling command
     """
+    if onDesktop and STARTER_NO_DESKTOP:
+        log_subsubtask(f"Desktop shortcut creation skipped due to --{STARTOPTION_NODESKTOP}.")
+        return
     
     env_bin_folder="bin"
     icon_ext="png"
@@ -4215,7 +4218,11 @@ def process_input_script(in_commands: list[tuple[str, list[str]]],
             log_task(f"{output_prefix}{cmd}: creating start shortcuts")
             if not params:
                 abort(f"{output_prefix}{cmd} requires parameters.")
-            
+
+            if cmd in (CMD_SHORTCUT_DESK_ICON, CMD_SHORTCUT_DESK_SCRIPT) and STARTER_NO_DESKTOP:
+                log_subsubtask(f"{cmd} skipped due to --{STARTOPTION_NODESKTOP}.")
+                continue
+
             check_that_file_exists_or_abort(venv_python_exec,"python executable")
             #the first param is the shortcut name
             shortcut_name = params[0]
@@ -4227,6 +4234,8 @@ def process_input_script(in_commands: list[tuple[str, list[str]]],
             exec_working_dir, full_exec_line, main_executable_file, executable_as_list = get_executable_line_and_dir(in_basedir, venv_python_exec, actual_params) 
             if cmd == CMD_SHORTCUT_BASE_SCRIPT:
                 crossos_make_starter_script(in_basedir, venv_python_exec, shortcut_name, full_exec_line, working_dir=exec_working_dir)
+            elif cmd == CMD_SHORTCUT_DESK_SCRIPT:
+                crossos_make_starter_script(Path(get_desktop_directory()), venv_python_exec, shortcut_name, full_exec_line, working_dir=exec_working_dir)
             elif cmd == CMD_SHORTCUT_BASE_ICON:
                 if DRYRUN:
                     log_subsubtask(f"DRY_RUN: would create a homedir shortcut file: '{shortcut_name}' venv: '{venv_path}', basedir: '{in_basedir}'. Exec line: '{full_exec_line}'")
@@ -4418,6 +4427,10 @@ def process_input_script(in_commands: list[tuple[str, list[str]]],
                 resolved_params[target_idx] = str((in_basedir / target_val).resolve())
             elif len(positional_indices) == 1:
                 resolved_params.append(str(in_basedir.resolve()))
+
+            nodesktop_flag = f"--{STARTOPTION_NODESKTOP}"
+            if STARTER_NO_DESKTOP and nodesktop_flag not in resolved_params:
+                resolved_params.insert(0, nodesktop_flag)
 
             pynst_script = str(Path(__file__).resolve())
             exec_command = [sys.executable, pynst_script] + resolved_params

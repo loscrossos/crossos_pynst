@@ -4124,7 +4124,6 @@ def process_input_script(in_commands: list[tuple[str, list[str]]],
             
             
         elif cmd == CMD_PRINT:
-            required_python_version = params[0]
             output_prefix=""
             if GLOBAL_SETTING_SHOW_CMD_NR:
                 output_prefix=f"{TOKEN_INPUTFILE_COMMAND_PREFIX}[{current_command_nr}/{total_commands}]:"

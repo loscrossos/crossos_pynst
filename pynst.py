@@ -2418,9 +2418,9 @@ def pip_run_pip_install(python_exec: str, pip_command: list[str], fail_label: st
     """
     ensure_uv_is_installed(python_exec=python_exec)
     if DRYRUN:
-        log_subsubtask(f"[DRYRUN] Would run: pip install {" ".join(pip_command)}")
+        log_subsubtask(f"[DRYRUN] Would run: pip install {' '.join(pip_command)}")
     else:
-        log_subsubtask(f"Running pip command: pip install {" ".join(pip_command)}")
+        log_subsubtask(f"Running pip command: pip install {' '.join(pip_command)}")
         rc = run_cmd(cmd=[python_exec, "-m", "uv", "pip", "install" ] + pip_command)
         if rc != 0:
             abort(f"Failed to run pip command: {fail_label}")
@@ -2431,7 +2431,7 @@ def pip_run_command(python_exec: str, pip_command: list[str], fail_label: str="P
     run a command through pip.
     """       
     ensure_uv_is_installed(python_exec=python_exec)
-    rc = run_cmd(cmd=[python_exec, "-m", "uv", "pip" ]+pip_command,task_description=f"Running command: pip {" ".join(pip_command)}")
+    rc = run_cmd(cmd=[python_exec, "-m", "uv", "pip" ]+pip_command,task_description=f"Running command: pip {' '.join(pip_command)}")
     if rc != 0:
         abort(f"Failed to run pip command: {fail_label}")
 
@@ -4333,7 +4333,7 @@ def process_input_script(in_commands: list[tuple[str, list[str]]],
                 output_prefix=f"{TOKEN_INPUTFILE_COMMAND_PREFIX}[{current_command_nr}/{total_commands}]:"
             if len(params) < 1:
                 abort(f"{output_prefix}{cmd} requires at least one parameter")
-            log_task(f"{output_prefix}{cmd}: executing pip command: {" ".join(params)}")
+            log_task(f"{output_prefix}{cmd}: executing pip command: {' '.join(params)}")
             check_that_file_exists_or_abort(venv_python_exec,"python executable")            
             pip_run_command(python_exec=venv_python_exec, pip_command= params)
 
@@ -4344,7 +4344,7 @@ def process_input_script(in_commands: list[tuple[str, list[str]]],
                 output_prefix=f"{TOKEN_INPUTFILE_COMMAND_PREFIX}[{current_command_nr}/{total_commands}]:"
             if len(params) < 1:
                 abort(f"{output_prefix}{cmd} requires at least one parameter")
-            log_task(f"{output_prefix}{cmd}: installing pip packages: {" ".join(params)}")
+            log_task(f"{output_prefix}{cmd}: installing pip packages: {' '.join(params)}")
             check_that_file_exists_or_abort(path=venv_python_exec, file_description="python executable")
             pip_run_pip_install(python_exec=venv_python_exec, pip_command= params)
 

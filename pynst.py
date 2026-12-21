@@ -106,6 +106,7 @@ def create_shortcut_windows(app_name: str , python_command: str , icon_path: str
     # Ensure directory exists
     os.makedirs(os.path.dirname(shortcut_path), exist_ok=True)
     # Create a temporary VBScript to generate the shortcut
+    icon_line = f'oLink.IconLocation = "{icon_path}"' if icon_path else ""
     vbs_content = f'''
 Set oWS = WScript.CreateObject("WScript.Shell")
 sLinkFile = "{shortcut_path}"
@@ -113,7 +114,7 @@ Set oLink = oWS.CreateShortcut(sLinkFile)
 oLink.TargetPath = "C:\\Windows\\System32\\cmd.exe"
 oLink.Arguments = "/K {python_command}"
 oLink.WorkingDirectory = "{working_dir or os.path.dirname(python_command)}"
-{"oLink.IconLocation = \"" + icon_path + "\"" if icon_path else ""}
+{icon_line}
 oLink.Save
 '''
     with tempfile.NamedTemporaryFile("w", suffix=".vbs", delete=False) as vbs_file:
@@ -3821,7 +3822,8 @@ def quote_arg(s: str) -> str:
     if platform.system().lower() == "windows":
         # Basic quoting for Windows cmd
         if " " in s or "\t" in s or '"' in s:
-            return f'"{s.replace("\"", "\\\"")}"'
+            escaped = s.replace('"', '\\"')
+            return f'"{escaped}"'
         return s
     else:
         # POSIX shell quoting
